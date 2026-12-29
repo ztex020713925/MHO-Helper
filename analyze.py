@@ -125,6 +125,13 @@ def serve():
         print(";".join(",".join(map(str,b)) for b in result),flush=True)
 
 if __name__=="__main__" and "--build" not in sys.argv:
-    serve()
+    sys.stdout.reconfigure(encoding="utf-8")
+    if sys.argv[1:2] == ["--check-image"]:
+        import json
+        for path in sys.argv[2:]:
+            frame = cv.imdecode(np.fromfile(path, dtype=np.uint8), cv.IMREAD_COLOR)
+            print(json.dumps(analyze(frame), default=str))
+    else:
+        serve()
 
 

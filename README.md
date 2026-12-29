@@ -4,6 +4,22 @@ Windows 上的非官方《魔物獵人：旅人》畫面輔助工具。選擇遊
 
 **開發版** · 此儲存庫提供原始碼，未附遊戲素材、辨識資料、私人試算表或測試截圖。只用原始碼即可建置截圖工具。即時辨識還需要下列本機資料。
 
+## Windows x64 可攜版
+
+私人測試包請完整解壓後執行 `MHO_Helper.exe`，不必安裝 Python。務必保留同層的 `runtime` 資料夾。13 個套裝圖示內嵌於主程式，4 份辨識資料置於 `runtime/_internal`。詳見 [玩家使用說明](PLAYER.txt)。
+
+### 重建私人測試包
+
+在 Windows x64 使用 Python 3.11 的獨立虛擬環境。以下指令假設上一層資料夾有 4 份 NPZ 與 sets 目錄。原始碼下載檔本身不含素材。發行前需確認圖像與資料的散布權限。
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install numpy==2.2.5 opencv-python-headless==4.12.0.88 pillow==13.0.0 pyinstaller==6.22.3
+.\.venv\Scripts\python.exe -X utf8 package.py .. ..\private-builds
+```
+
+輸出為 ZIP 和 SHA-256 校驗檔。打包腳本只從指定位置取用素材，不會打包截圖或 Google 試算表設定。
+
 ## 操作
 
 - **F8** 將目前視窗的原始畫面存到 screenshots 資料夾。

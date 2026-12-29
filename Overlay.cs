@@ -206,10 +206,14 @@ partial class Capture {
         if(t==null || !Valid(t)){status.Text="請選擇已開啟且未最小化的視窗";return;}
         try {
             string dir=AppDomain.CurrentDomain.BaseDirectory;
-            if(!File.Exists(Path.Combine(dir,"analyze.py"))) throw new FileNotFoundException("缺少 analyze.py");
+            string reader=Path.Combine(dir,"runtime","MHO_Reader.exe");
+            bool portable=File.Exists(reader);
+            if(!portable && !File.Exists(Path.Combine(dir,"analyze.py")))
+                throw new FileNotFoundException("缺少辨識程式，請完整解壓縮");
             foreach(string file in new[]{"glyphs.npz","daily.npz","panel_headers.npz","map_header.npz"})
-                if(!File.Exists(Path.Combine(dir,file))) throw new FileNotFoundException("缺少辨識資料 "+file);
-            var start=new ProcessStartInfo("python.exe","-u analyze.py"){
+                if(!File.Exists(Path.Combine(portable?Path.Combine(dir,"runtime","_internal"):dir,file)))
+                    throw new FileNotFoundException("缺少辨識資料 "+file);
+            var start=new ProcessStartInfo(portable?reader:"python.exe",portable?"":"-u analyze.py"){
                 WorkingDirectory=dir,UseShellExecute=false,CreateNoWindow=true,
                 RedirectStandardInput=true,RedirectStandardOutput=true,
                 StandardOutputEncoding=System.Text.Encoding.UTF8
@@ -267,7 +271,7 @@ partial class Capture {
     }
     void Receive(string line){
         busy=false;
-        if(line==null){EndSession("辨識程式已結束，請檢查 Python 環境",true);return;}
+        if(line==null){EndSession("辨識程式已結束，請檢查檔案是否完整",true);return;}
         Rectangle current;
         if(CurrentBounds(out current) && current==requested) overlay.Display(current,line);
         else overlay.Hide();
