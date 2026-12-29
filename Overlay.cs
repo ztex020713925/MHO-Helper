@@ -14,6 +14,24 @@ sealed class Overlay : Form {
         Color.FromArgb(36,242,123),Color.FromArgb(255,215,0),Color.FromArgb(99,173,255)};
     static readonly Color outline=Color.FromArgb(90,235,250);
     static readonly Color darkEdge=Color.FromArgb(11,23,30);
+    internal static void DrawLegend(Graphics g,Control panel){
+        int[] grades={3,2,1,0,4};
+        string[] labels={"頂檔","高檔","中檔","低檔","固定值"};
+        int cell=panel.Width/5, d=panel.Height*2/5;
+        var previous=g.SmoothingMode;
+        g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        for(int i=0;i<grades.Length;i++){
+            int x=i*cell+cell/9, y=(panel.Height-d)/2;
+            using(var brush=new SolidBrush(colors[grades[i]])){
+                g.FillEllipse(brush,x,y,d,d);
+                g.DrawEllipse(Pens.SlateGray,x,y,d,d);
+            }
+            var label=new Rectangle(x+d+cell/14,0,cell-d-cell/7,panel.Height);
+            TextRenderer.DrawText(g,labels[i],panel.Font,label,panel.ForeColor,
+                TextFormatFlags.NoPadding|TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine);
+        }
+        g.SmoothingMode=previous;
+    }
     static void Frame(Graphics g, Rectangle bounds, Color color, int thickness){
         using(var edge=new Pen(darkEdge,thickness+2))
         using(var line=new Pen(color,thickness)){
@@ -168,7 +186,12 @@ partial class Capture {
     Rectangle requested;
     long sent,nextScan;
     void SetupLive(){
-        Place(live,"即時標記",160,85,222,50).Click+=(s,e)=>ToggleLive();
+#if DEVELOPER
+        Place(live,"即時標記",160,85,222,50);
+#else
+        Place(live,"即時標記",18,85,364,50);
+#endif
+        live.Click+=(s,e)=>ToggleLive();
         live.Font=new Font(Font,FontStyle.Bold);
         tracker.Tick+=(s,e)=>Track();
         FormClosed+=(s,e)=>{StopLive();overlay.Dispose();tracker.Dispose();};
@@ -200,7 +223,7 @@ partial class Capture {
         Show();
     }
     void ToggleLive(){
-        if(pending!=null) return;
+        if(CapturePending) return;
         if(watching!=null){EndSession("已停止即時標記",false);return;}
         var t=list.SelectedItem as Target;
         if(t==null || !Valid(t)){status.Text="請選擇已開啟且未最小化的視窗";return;}
@@ -241,7 +264,7 @@ partial class Capture {
         bounds=Rectangle.Empty;
         Rectangle r;
         Point p=Point.Empty;
-        if(watching==null || pending!=null || !Valid(watching) || GetForegroundWindow()!=watching.handle ||
+        if(watching==null || CapturePending || !Valid(watching) || GetForegroundWindow()!=watching.handle ||
            !GetClientRect(watching.handle,out r) || !ClientToScreen(watching.handle,ref p) ||
            r.Width<1 || r.Height<1) return false;
         bounds=new Rectangle(p,r.Size);

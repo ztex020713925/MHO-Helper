@@ -8,7 +8,9 @@ ROOT = Path(__file__).resolve().parent
 assets = Path(sys.argv[1]).resolve()
 dest = Path(sys.argv[2]).resolve()
 dest.mkdir(parents=True, exist_ok=True)
-name = "MHO-Helper-0.1.0-beta.2-win-x64"
+developer = "--developer" in sys.argv[3:]
+edition = "Developer" if developer else "Player"
+name = f"MHO-Helper-0.1.0-beta.3-{edition}-win-x64"
 icons = "猛力 灼焰 水御 湧雷 武技 引導 恩賜 守護 破龍 共鳴 冰霜 風暴之主宰 不屈毀滅者".split()
 data = ["glyphs.npz", "daily.npz", "map_header.npz", "panel_headers.npz"]
 if sys.maxsize <= 2**32:
@@ -30,6 +32,7 @@ with tempfile.TemporaryDirectory(dir=dest) as tmp:
         resources.append(f"/resource:{path},sets.{path.name}")
     csc = Path(os.environ["WINDIR"])/"Microsoft.NET/Framework64/v4.0.30319/csc.exe"
     subprocess.run([csc, "/nologo", "/codepage:65001", "/target:winexe", "/platform:x64",
+                    *(["/define:DEVELOPER"] if developer else []),
                     f"/out:{package/'MHO_Helper.exe'}", *resources, "Capture.cs", "Overlay.cs"],
                    cwd=ROOT, check=True)
     subprocess.run([sys.executable, "-m", "PyInstaller", "--onedir", "--console", "--noupx",
@@ -50,7 +53,10 @@ with tempfile.TemporaryDirectory(dir=dest) as tmp:
         for file in site.glob(pattern):
             if file.is_file():
                 shutil.copy(file, licenses/(file.relative_to(site).parts[0].split("-")[0]+"-"+file.name))
-    (package/"使用說明.txt").write_text((ROOT/"PLAYER.txt").read_text(encoding="utf-8-sig"),encoding="utf-8-sig")
+    guide = (ROOT/"PLAYER.txt").read_text(encoding="utf-8-sig")
+    if developer:
+        guide = guide.replace("玩家版", "開發版").replace("再按 F9 停止。", "再按 F9 停止。\n4. 按 F8 或「截取」將畫面存到 screenshots，按「開啟截圖資料夾」查看。")
+    (package/"使用說明.txt").write_text(guide, encoding="utf-8-sig")
     subprocess.run([runtime/"MHO_Reader.exe"],input=b"0 1 1\n",check=True,timeout=30,stdout=subprocess.PIPE)
     archive = dest/(name+".zip")
     with zipfile.ZipFile(build/archive.name,"w",zipfile.ZIP_DEFLATED,compresslevel=6) as z:

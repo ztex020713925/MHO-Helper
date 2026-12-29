@@ -26,12 +26,18 @@ partial class Capture : Form {
         public string title;
         public override string ToString(){return title+"  ·  "+pid;}
     }
+#if DEVELOPER
+    readonly Button snap=new Button();
     readonly string folder=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"screenshots");
-    ComboBox list=new ComboBox();
-    Label status=new Label();
-    Button snap=new Button(), refresh=new Button();
     Timer delay=new Timer{Interval=300};
     Target pending;
+    bool CapturePending {get{return pending!=null;}}
+#else
+    bool CapturePending {get{return false;}}
+#endif
+    readonly ComboBox list=new ComboBox();
+    readonly Label status=new Label();
+    readonly Button refresh=new Button();
     Color ink=Color.FromArgb(27,43,62);
     Color teal=Color.FromArgb(0,112,102);
     T Place<T>(T c,string label,int x,int y,int w,int h) where T:Control {
@@ -55,7 +61,12 @@ partial class Capture : Form {
         TopMost=true;
         AutoScaleMode=AutoScaleMode.Dpi;
         AutoScaleDimensions=new SizeF(96,96);
-        ClientSize=new Size(400,224);
+#if DEVELOPER
+        Text+="  ·  開發版";
+        ClientSize=new Size(400,262);
+#else
+        ClientSize=new Size(400,228);
+#endif
         Font=new Font("Microsoft JhengHei UI",14,GraphicsUnit.Pixel);
         BackColor=Color.White;
         ForeColor=ink;
@@ -64,25 +75,38 @@ partial class Capture : Form {
         list.DropDownStyle=ComboBoxStyle.DropDownList;
         list.DropDownWidth=550;
         Place(list,"",18,45,364,30);
+#if DEVELOPER
         Place(snap,"截取",18,85,132,50).Click+=(s,e)=>BeginCapture();
         snap.BackColor=teal;
         snap.ForeColor=Color.White;
         snap.Font=new Font(Font.FontFamily,19,FontStyle.Bold,GraphicsUnit.Pixel);
-        Place(status,"請選擇視窗，並保持畫面可見",18,146,365,25);
-        Place(new Button(),"開啟截圖資料夾",18,178,150,32).Click+=(s,e)=>{
+        Place(status,"請選擇視窗，並保持畫面可見",18,188,365,25);
+        Place(new Button(),"開啟截圖資料夾",18,218,150,32).Click+=(s,e)=>{
             try {Directory.CreateDirectory(folder); Process.Start("explorer.exe","\""+folder+"\"");}
             catch(Exception ex){MessageBox.Show(ex.Message);}
         };
-        var pin=Place(new CheckBox{Checked=true},"保持置頂",287,178,100,32);
+        var pin=Place(new CheckBox{Checked=true},"保持置頂",287,218,100,32);
+#else
+        Place(status,"請選擇視窗，並保持畫面可見",18,191,264,26).TextAlign=ContentAlignment.MiddleLeft;
+        var pin=Place(new CheckBox{Checked=true},"保持置頂",290,188,96,32);
+#endif
+        var legend=Place(new Panel(),"",18,146,364,34);
+        legend.BackColor=Color.FromArgb(243,246,249);
+        legend.AccessibleName="繪影詞條分級";
+        legend.Paint+=(s,e)=>Overlay.DrawLegend(e.Graphics,legend);
         pin.CheckedChanged+=(s,e)=>TopMost=pin.Checked;
         SetupLive();
         Shown+=(s,e)=>{
             hasF9=RegisterHotKey(Handle,2,0x4000,0x78);
             UpdateButton();
+#if DEVELOPER
             if(RegisterHotKey(Handle,1,0x4000,0x77)) snap.Text="截取    F8";
+#endif
             RefreshList();
         };
+#if DEVELOPER
         delay.Tick+=(s,e)=>FinishCapture();
+#endif
     }
     void RefreshList(){
         Target old=list.SelectedItem as Target;
@@ -104,7 +128,9 @@ partial class Capture : Form {
         },IntPtr.Zero);
     }
     protected override void WndProc(ref Message m){
+#if DEVELOPER
         if(m.Msg==0x312 && m.WParam.ToInt32()==1) BeginCapture();
+#endif
         if(m.Msg==0x312 && m.WParam.ToInt32()==2) ToggleLive();
         base.WndProc(ref m);
     }
@@ -112,6 +138,7 @@ partial class Capture : Form {
         uint pid;
         return GetWindowThreadProcessId(t.handle,out pid)!=0 && pid==t.pid && IsWindowVisible(t.handle) && !IsIconic(t.handle);
     }
+#if DEVELOPER
     void BeginCapture(){
         if(pending!=null) return;
         var t=list.SelectedItem as Target;
@@ -148,6 +175,7 @@ partial class Capture : Form {
     }
     protected override bool ShowWithoutActivation {get{return pending==null && IsHandleCreated;}}
     void ShowWindowWithoutFocus(){if(!Visible) Show();}
+#endif
     [STAThread] static void Main(){
         SetProcessDpiAwarenessContext(new IntPtr(-4));
         Application.EnableVisualStyles();
