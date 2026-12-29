@@ -1,12 +1,24 @@
 # MHO Helper
 
-《魔物獵人：旅人》非官方 Windows 輔助工具。在遊戲或手機投影視窗上，直接查看繪影詞條檔位、魔物掉落套裝和 Cost。
+《魔物獵人：旅人》非官方小工具。按 **F9**，在電腦畫面上直接看繪影檔位、魔物掉落套裝和 Cost。
 
-## 開始使用
+> **手機玩家請先將遊戲畫面投影到 Windows 電腦。** MHO Helper 在 Windows 10／11（64 位元）上執行，無法直接裝在手機上。投影工具需自備。
 
-1. 完整解壓縮 Windows 64 位元玩家版 ZIP，保留 `runtime` 資料夾。
-2. 開啟遊戲或手機投影，執行 `MHO_Helper.exe`，選擇目標視窗。
-3. 按 **F9** 或點「開始標記」，切回遊戲。再按 **F9** 即可停止。
+## 怎麼投影？
+
+- **Android** 可用 [scrcpy](https://github.com/Genymobile/scrcpy)，透過 USB 或 Wi-Fi 投影。
+- **iPhone／iPad** 可在電腦開啟 [AirServer](https://www.airserver.com/WindowsDesktop) 等 AirPlay 接收工具。兩台裝置連上同一個 Wi-Fi，再從控制中心選「[螢幕鏡像輸出](https://support.apple.com/zh-tw/102661)」。
+
+已經能在 Windows 視窗看到遊戲畫面，就可以直接開始。
+
+## 一鍵開始
+
+目前為私人測試，請使用收到的 **Player ZIP**。玩家版已內建辨識資料和套裝圖示，免裝 Python。GitHub 的原始碼壓縮檔不含這些資料。
+
+1. 完整解壓縮玩家包，保留 `runtime` 資料夾，開啟 `MHO_Helper.exe`。
+2. 切到遊戲或投影視窗，按 **F9** 辨識目前視窗，再按一次停止。
+
+請保持遊戲畫面在前景且不被遮住。玩家版只在本機辨識，不儲存或上傳畫面。若 F9 沒反應，可在工具內選擇視窗，點「開始標記」。
 
 ## 繪影詞條
 

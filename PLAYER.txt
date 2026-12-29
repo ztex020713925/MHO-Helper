@@ -1,12 +1,19 @@
 ﻿MHO Helper  |  Windows 10 / 11 x64  |  玩家版，私人測試，請勿轉傳
 
-1. 完整解壓縮 ZIP，保留 runtime 資料夾。
-2. 開啟遊戲或手機投影，雙擊 MHO_Helper.exe，選擇目標視窗。
-3. 按 F9 開始標記，切回遊戲。再按 F9 停止。
+本工具在 Windows 電腦上執行，已內建辨識資料與套裝圖示，免裝 Python。
+手機玩家請先投影到電腦。已有遊戲視窗可直接開始。
+
+Android 可用 scrcpy（USB 或 Wi-Fi）
+https://github.com/Genymobile/scrcpy
+iPhone／iPad 可在電腦開啟 AirServer，連上相同 Wi-Fi 後使用「螢幕鏡像輸出」
+https://www.airserver.com/WindowsDesktop
+
+1. 完整解壓縮 ZIP，保留 runtime 資料夾，雙擊 MHO_Helper.exe。
+2. 切到遊戲或投影視窗，按 F9 辨識目前視窗，再按一次停止。
 
 繪影外框與右側圓點
 金黃＝頂檔　綠＝高檔　橘＝中檔　紅＝低檔　藍＝固定值
 
-找不到視窗就按「重新整理」。快捷鍵沒反應時，請直接點「開始標記」。
+請保持投影視窗在前景且不被遮住。若 F9 沒反應，可在工具內選擇視窗，點「開始標記」。
 
 非官方工具。素材參考 MHFG、MHO Hub 與遊戲畫面，圖像與商標歸各權利人所有。

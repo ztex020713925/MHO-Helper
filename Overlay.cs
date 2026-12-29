@@ -226,7 +226,7 @@ partial class Capture {
         if(CapturePending) return;
         if(watching!=null){EndSession("已停止即時標記",false);return;}
         var t=list.SelectedItem as Target;
-        if(t==null || !Valid(t)){status.Text="請選擇已開啟且未最小化的視窗";return;}
+        if(t==null || !Valid(t)){status.Text="請先開啟投影，並選擇可見的視窗";return;}
         try {
             string dir=AppDomain.CurrentDomain.BaseDirectory;
             string reader=Path.Combine(dir,"runtime","MHO_Reader.exe");

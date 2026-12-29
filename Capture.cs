@@ -11,6 +11,7 @@ partial class Capture : Form {
     [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr context);
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern IntPtr GetShellWindow();
     [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
     [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h, out Rectangle rect);
@@ -70,7 +71,7 @@ partial class Capture : Form {
         Font=new Font("Microsoft JhengHei UI",14,GraphicsUnit.Pixel);
         BackColor=Color.White;
         ForeColor=ink;
-        Place(new Label(),"目標視窗",18,16,140,23).Font=new Font(Font,FontStyle.Bold);
+        Place(new Label(),"遊戲或投影視窗",18,16,260,23).Font=new Font(Font,FontStyle.Bold);
         Place(refresh,"重新整理",292,10,90,28).Click+=(s,e)=>RefreshList();
         list.DropDownStyle=ComboBoxStyle.DropDownList;
         list.DropDownWidth=550;
@@ -87,7 +88,7 @@ partial class Capture : Form {
         };
         var pin=Place(new CheckBox{Checked=true},"保持置頂",287,218,100,32);
 #else
-        Place(status,"請選擇視窗，並保持畫面可見",18,191,264,26).TextAlign=ContentAlignment.MiddleLeft;
+        Place(status,"切到投影畫面，按 F9 辨識目前視窗",18,191,264,26).TextAlign=ContentAlignment.MiddleLeft;
         var pin=Place(new CheckBox{Checked=true},"保持置頂",290,188,96,32);
 #endif
         var legend=Place(new Panel(),"",18,146,364,34);
@@ -101,6 +102,8 @@ partial class Capture : Form {
             UpdateButton();
 #if DEVELOPER
             if(RegisterHotKey(Handle,1,0x4000,0x77)) snap.Text="截取    F8";
+#else
+            if(!hasF9) status.Text="F9 無法使用，請選視窗後按開始標記";
 #endif
             RefreshList();
         };
@@ -108,30 +111,57 @@ partial class Capture : Form {
         delay.Tick+=(s,e)=>FinishCapture();
 #endif
     }
+    Target ReadTarget(IntPtr h){
+        if(h==IntPtr.Zero || h==Handle || h==GetShellWindow() || !IsWindowVisible(h)) return null;
+        var name=new StringBuilder(512);
+        if(GetWindowText(h,name,512)==0 || name.ToString()=="Program Manager") return null;
+        uint pid;
+        if(GetWindowThreadProcessId(h,out pid)==0) return null;
+        return new Target{handle=h,pid=pid,title=name.ToString()};
+    }
     void RefreshList(){
         Target old=list.SelectedItem as Target;
         list.Items.Clear();
         EnumWindows((h,d)=>{
-            if(h==Handle || !IsWindowVisible(h)) return true;
-            var name=new StringBuilder(512);
-            if(GetWindowText(h,name,512)==0 || name.ToString()=="Program Manager") return true;
-            uint pid;
-            GetWindowThreadProcessId(h,out pid);
-            var t=new Target{handle=h,pid=pid,title=name.ToString()};
+            var t=ReadTarget(h);
+            if(t==null) return true;
             list.Items.Add(t);
-            if(old!=null && old.handle==h && old.pid==pid) list.SelectedItem=t;
+            if(old!=null && old.handle==h && old.pid==t.pid) list.SelectedItem=t;
             if(old==null && list.SelectedItem==null){
-                try{using(var proc=Process.GetProcessById((int)pid)) if(proc.ProcessName=="scrcpy") list.SelectedItem=t;}
+                try{using(var proc=Process.GetProcessById((int)t.pid)) if(proc.ProcessName=="scrcpy") list.SelectedItem=t;}
                 catch(ArgumentException){}
             }
             return true;
         },IntPtr.Zero);
     }
+#if !DEVELOPER
+    void PlayerHotKey(IntPtr foreground){
+        // F9 always stops an active session. In the helper, respect the manual selection.
+        if(watching!=null || foreground==Handle){ToggleLive();return;}
+        var target=ReadTarget(foreground);
+        if(target==null){
+            status.Text="請切到投影視窗再按 F9";
+            return;
+        }
+        // Keep the manual list in sync even if the projection opened after the helper.
+        foreach(Target item in list.Items){
+            if(item.handle==target.handle && item.pid==target.pid){
+                list.SelectedItem=item;
+                ToggleLive();
+                return;
+            }
+        }
+        list.SelectedIndex=list.Items.Add(target);
+        ToggleLive();
+    }
+#endif
     protected override void WndProc(ref Message m){
 #if DEVELOPER
         if(m.Msg==0x312 && m.WParam.ToInt32()==1) BeginCapture();
-#endif
         if(m.Msg==0x312 && m.WParam.ToInt32()==2) ToggleLive();
+#else
+        if(m.Msg==0x312 && m.WParam.ToInt32()==2) PlayerHotKey(GetForegroundWindow());
+#endif
         base.WndProc(ref m);
     }
     static bool Valid(Target t){
