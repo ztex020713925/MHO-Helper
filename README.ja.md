@@ -6,16 +6,19 @@
 
 > **スマートフォンで遊ぶ場合は、先にゲーム画面を Windows 10／11（64 ビット）の PC に映してください。** マークは PC 側にのみ表示されます。ツールの表示言語は繁体字中国語です。画像認識の動作を確認したのは、ゲームの表示言語が繁体字中国語の場合のみです。
 
-## スマートフォンの画面を PC に映す
+**[Beta 4 プレイヤー版 ZIP をダウンロード（Windows x64）](https://github.com/ztex020713925/MHO-Helper/releases/download/v0.1.0-beta.4/MHO-Helper-0.1.0-beta.4-Player-win-x64.zip)** · [リリースノートと SHA-256](https://github.com/ztex020713925/MHO-Helper/releases/tag/v0.1.0-beta.4)
+
+<details>
+<summary>スマートフォンの画面を PC に映すには</summary>
 
 - **Android** では、[scrcpy](https://github.com/Genymobile/scrcpy) を使って USB または Wi-Fi で接続できます。
 - **iPhone／iPad** では、PC で [AirServer](https://www.airserver.com/WindowsDesktop) などの AirPlay 受信アプリを起動します。両方の端末を同じ Wi-Fi に接続し、コントロールセンターで「[画面ミラーリング](https://support.apple.com/ja-jp/102661)」を選びます。
 
-すでに PC のウィンドウにゲーム画面が表示されていれば、この手順は不要です。
+</details>
 
 ## F9 で開始する
 
-[Releases](https://github.com/ztex020713925/MHO-Helper/releases) で、ファイル名に **Player** が入った ZIP を選びます。認識用データとセットのアイコンが付属しているので、Python のインストールは不要です。`Source code` には認識用データが含まれていません。
+プレイヤー版には認識用データとセットのアイコンが付属しているので、Python のインストールは不要です。ミラーリング用のアプリは別途ご用意ください。
 
 1. ZIP をすべて展開し、`runtime` フォルダーを移動せずに `MHO_Helper.exe` を起動します。
 2. ゲーム画面を映したウィンドウに切り替え、**F9** を押すと認識が始まります。もう一度 **F9** を押すと停止します。

@@ -6,16 +6,19 @@ An unofficial Windows overlay for **Monster Hunter Outlanders**. Press **F9** to
 
 > **Playing on a phone? Mirror the game to a Windows 10 or 11 PC (64-bit) first.** The overlay appears only on your PC. The app uses Traditional Chinese. Recognition has only been tested with the game set to Traditional Chinese.
 
-## Mirror your screen
+**[Download the Beta 4 Player ZIP for Windows x64](https://github.com/ztex020713925/MHO-Helper/releases/download/v0.1.0-beta.4/MHO-Helper-0.1.0-beta.4-Player-win-x64.zip)** · [Release notes and SHA-256](https://github.com/ztex020713925/MHO-Helper/releases/tag/v0.1.0-beta.4)
+
+<details>
+<summary>Need a screen mirroring tool?</summary>
 
 - **Android** — Use [scrcpy](https://github.com/Genymobile/scrcpy) over USB or Wi-Fi.
 - **iPhone or iPad** — Run an AirPlay receiver such as [AirServer](https://www.airserver.com/WindowsDesktop) on your PC. Connect both devices to the same Wi-Fi network, then choose [Screen Mirroring](https://support.apple.com/en-us/102661) in Control Center.
 
-If you can already see the game in a window on your PC, skip this step.
+</details>
 
 ## Start with F9
 
-Choose the ZIP with **Player** in its name under [Releases](https://github.com/ztex020713925/MHO-Helper/releases). It includes the recognition data and set icons. You don't need to install Python. The `Source code` archive lacks the recognition data.
+The Player ZIP includes recognition data and set icons. You don't need to install Python. Use your own screen mirroring software.
 
 1. Extract the entire ZIP, keep the `runtime` folder in place, and open `MHO_Helper.exe`.
 2. Switch to the game or mirror window. Press **F9** to start reading that window. Press **F9** again to stop.

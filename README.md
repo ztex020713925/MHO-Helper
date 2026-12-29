@@ -6,16 +6,19 @@
 
 > **手機玩家請先將遊戲投影到 Windows 10／11（64 位元）電腦。** 標記只會出現在電腦上。工具介面為繁體中文，目前只用繁中遊戲畫面驗證過辨識效果。
 
-## 怎麼投影？
+**[下載 Beta 4 玩家版 ZIP（Windows x64）](https://github.com/ztex020713925/MHO-Helper/releases/download/v0.1.0-beta.4/MHO-Helper-0.1.0-beta.4-Player-win-x64.zip)** · [版本說明與 SHA-256](https://github.com/ztex020713925/MHO-Helper/releases/tag/v0.1.0-beta.4)
+
+<details>
+<summary>還沒投影到電腦？查看投影工具</summary>
 
 - **Android** 可用 [scrcpy](https://github.com/Genymobile/scrcpy)，透過 USB 或 Wi-Fi 投影。
 - **iPhone／iPad** 可在電腦開啟 [AirServer](https://www.airserver.com/WindowsDesktop) 等 AirPlay 接收工具。兩台裝置連上同一個 Wi-Fi，再從控制中心選「[螢幕鏡像輸出](https://support.apple.com/zh-tw/102661)」。
 
-已經能在 Windows 視窗看到遊戲畫面，就可以直接開始。
+</details>
 
 ## 一鍵開始
 
-請在 [Releases](https://github.com/ztex020713925/MHO-Helper/releases) 選擇檔名含 **Player** 的 ZIP。玩家版已內建辨識資料和套裝圖示，免裝 Python。`Source code` 是原始碼，不含辨識資料。
+玩家版已內建辨識資料和套裝圖示，免裝 Python。投影軟體需自備。
 
 1. 完整解壓縮玩家包，保留 `runtime` 資料夾，開啟 `MHO_Helper.exe`。
 2. 切到遊戲或投影視窗，按 **F9** 辨識目前視窗，再按一次停止。
