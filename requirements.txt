@@ -1,0 +1,5 @@
+numpy>=2.2,<2.3
+opencv-python>=4.12,<4.13
+Pillow>=10
+requests>=2.32
+openpyxl>=3.1

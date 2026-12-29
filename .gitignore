@@ -1,0 +1,27 @@
+# Captures and device exports stay on this computer.
+/screenshots/
+/usb_images/
+/*-preview.png
+/preview.html
+
+# Local builds, temporary files and credentials
+*.exe
+*.pdb
+*.py[cod]
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+.env
+.env.*
+*.tmp.npz
+*.apk
+*.obb
+*.pak
+*.utoc
+*.ucas
+Thumbs.db
+
+# Review asset permissions and packaging before publishing these files.
+/sets/
+/*.npz
