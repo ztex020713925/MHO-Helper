@@ -1,4 +1,4 @@
-﻿MHO Helper  |  Windows 10 / 11 x64  |  玩家版，私人測試，請勿轉傳
+﻿MHO Helper  |  Windows 10 / 11 x64  |  玩家版
 
 本工具在 Windows 電腦上執行，已內建辨識資料與套裝圖示，免裝 Python。
 手機玩家請先投影到電腦。已有遊戲視窗可直接開始。

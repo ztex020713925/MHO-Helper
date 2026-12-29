@@ -13,7 +13,7 @@
 
 ## 一鍵開始
 
-目前為私人測試，請使用收到的 **Player ZIP**。玩家版已內建辨識資料和套裝圖示，免裝 Python。GitHub 的原始碼壓縮檔不含這些資料。
+請在 [Releases](https://github.com/ztex020713925/MHO-Helper/releases) 選擇檔名含 **Player** 的 ZIP。玩家版已內建辨識資料和套裝圖示，免裝 Python。`Source code` 是原始碼，不含辨識資料。
 
 1. 完整解壓縮玩家包，保留 `runtime` 資料夾，開啟 `MHO_Helper.exe`。
 2. 切到遊戲或投影視窗，按 **F9** 辨識目前視窗，再按一次停止。
@@ -39,3 +39,5 @@ Lv.1 和 Lv.10 金色繪影的主詞條，從外框和右側圓點就能看出�
 在好友列表中，查看魔物旁的套裝圖示。
 
 ![好友資料已遮蔽，生態情報欄保留魔物與套裝圖示](docs/images/friends.png)
+
+圖示和資料來源包含 [MHFG](https://www.mhfg.quest/visages/)、[MHO Hub](https://mhohub.com/zh-tw/visages/) 與遊戲截圖。圖像與商標歸各權利人所有。
