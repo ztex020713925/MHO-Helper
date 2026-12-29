@@ -10,8 +10,8 @@ using System.Collections.Generic;
 sealed class Overlay : Form {
     [DllImport("user32.dll")] static extern bool SetWindowDisplayAffinity(IntPtr hwnd,uint affinity);
     // Low, medium, high, top, fixed. Uncertain reads stay unmarked.
-    static readonly Color[] colors={Color.FromArgb(255,72,66),Color.FromArgb(255,220,42),
-        Color.FromArgb(36,242,123),Color.FromArgb(194,105,255),Color.FromArgb(99,173,255)};
+    static readonly Color[] colors={Color.FromArgb(255,72,66),Color.FromArgb(255,139,20),
+        Color.FromArgb(36,242,123),Color.FromArgb(255,215,0),Color.FromArgb(99,173,255)};
     static readonly Color outline=Color.FromArgb(90,235,250);
     static readonly Color darkEdge=Color.FromArgb(11,23,30);
     static void Frame(Graphics g, Rectangle bounds, Color color, int thickness){

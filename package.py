@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent
 assets = Path(sys.argv[1]).resolve()
 dest = Path(sys.argv[2]).resolve()
 dest.mkdir(parents=True, exist_ok=True)
-name = "MHO-Helper-0.1.0-beta.1-win-x64"
+name = "MHO-Helper-0.1.0-beta.2-win-x64"
 icons = "猛力 灼焰 水御 湧雷 武技 引導 恩賜 守護 破龍 共鳴 冰霜 風暴之主宰 不屈毀滅者".split()
 data = ["glyphs.npz", "daily.npz", "map_header.npz", "panel_headers.npz"]
 if sys.maxsize <= 2**32:
