@@ -14,9 +14,14 @@ sealed class Overlay : Form {
         Color.FromArgb(36,242,123),Color.FromArgb(255,215,0),Color.FromArgb(99,173,255)};
     static readonly Color outline=Color.FromArgb(90,235,250);
     static readonly Color darkEdge=Color.FromArgb(11,23,30);
-    internal static void DrawLegend(Graphics g,Control panel){
+    static readonly string[][] legendLabels={
+        new[]{"頂檔","高檔","中檔","低檔","固定值"},
+        new[]{"Highest","High","Medium","Low","Fixed"},
+        new[]{"最高値","高め","中程度","低め","固定値"}
+    };
+    internal static void DrawLegend(Graphics g,Control panel,int language){
         int[] grades={3,2,1,0,4};
-        string[] labels={"頂檔","高檔","中檔","低檔","固定值"};
+        string[] labels=legendLabels[language];
         int cell=panel.Width/5, d=panel.Height*2/5;
         var previous=g.SmoothingMode;
         g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
@@ -183,13 +188,14 @@ partial class Capture {
     Process analyzer;
     Target watching;
     bool busy,hasF9;
+    const int MaxFrameAgeMs=850;
     Rectangle requested;
     long sent,nextScan;
     void SetupLive(){
 #if DEVELOPER
-        Place(live,"即時標記",160,85,222,50);
+        Place(live,"",188,90,258,50);
 #else
-        Place(live,"即時標記",18,85,364,50);
+        Place(live,"",18,90,428,50);
 #endif
         live.Click+=(s,e)=>ToggleLive();
         live.Font=new Font(Font,FontStyle.Bold);
@@ -197,7 +203,7 @@ partial class Capture {
         FormClosed+=(s,e)=>{StopLive();overlay.Dispose();tracker.Dispose();};
     }
     void UpdateButton(){
-        live.Text=(watching==null?"開始標記":"停止標記")+(hasF9?"    F9":"");
+        live.Text=(watching==null?L("開始標記","Start overlay","表示開始"):L("停止標記","Stop overlay","表示停止"))+(hasF9?"    F9":"");
         live.BackColor=watching==null?ink:Color.Firebrick;
         live.ForeColor=Color.White;
     }
@@ -215,27 +221,35 @@ partial class Capture {
         list.Enabled=refresh.Enabled=true;
         UpdateButton();
     }
-    void EndSession(string message,bool error){
+    void EndSession(string zh,string en,string ja,bool error=true,string detail=""){
         StopLive();
-        status.Text=message;
-        status.ForeColor=error?Color.Firebrick:ink;
+        SetStatus(zh,en,ja,error?Color.Firebrick:ink,detail);
         WindowState=FormWindowState.Normal;
         Show();
     }
     void ToggleLive(){
         if(CapturePending) return;
-        if(watching!=null){EndSession("已停止即時標記",false);return;}
+        if(watching!=null){EndSession("已停止即時標記","Overlay stopped.","表示を停止しました。",false);return;}
         var t=list.SelectedItem as Target;
-        if(t==null || !Valid(t)){status.Text="請先開啟投影，並選擇可見的視窗";return;}
+        if(t==null || !Valid(t)){
+            SetStatus("請先開啟投影，並選擇可見的視窗","Select a visible game or mirror window.","ゲーム画面を表示して選択してください。",ink);
+            return;
+        }
         try {
             string dir=AppDomain.CurrentDomain.BaseDirectory;
             string reader=Path.Combine(dir,"runtime","MHO_Reader.exe");
             bool portable=File.Exists(reader);
-            if(!portable && !File.Exists(Path.Combine(dir,"analyze.py")))
-                throw new FileNotFoundException("缺少辨識程式，請完整解壓縮");
-            foreach(string file in new[]{"glyphs.npz","daily.npz","panel_headers.npz","map_header.npz"})
-                if(!File.Exists(Path.Combine(portable?Path.Combine(dir,"runtime","_internal"):dir,file)))
-                    throw new FileNotFoundException("缺少辨識資料 "+file);
+            if(!portable && !File.Exists(Path.Combine(dir,"analyze.py"))){
+                EndSession("缺少辨識程式，請完整解壓縮","Reader missing. Extract the entire ZIP.","認識プログラムがありません。ZIP をすべて展開してください。");
+                return;
+            }
+            foreach(string file in new[]{"glyphs.npz","daily.npz","panel_headers.npz","map_header.npz","map_icons.npz"}){
+                if(!portable && file=="map_icons.npz") continue;
+                if(!File.Exists(Path.Combine(portable?Path.Combine(dir,"runtime","_internal"):dir,file))){
+                    EndSession("缺少辨識資料","Missing data file","認識データがありません",true,"  "+file);
+                    return;
+                }
+            }
             var start=new ProcessStartInfo(portable?reader:"python.exe",portable?"":"-u analyze.py"){
                 WorkingDirectory=dir,UseShellExecute=false,CreateNoWindow=true,
                 RedirectStandardInput=true,RedirectStandardOutput=true,
@@ -253,12 +267,11 @@ partial class Capture {
             nextScan=0;
             list.Enabled=refresh.Enabled=false;
             UpdateButton();
-            status.ForeColor=teal;
-            status.Text="標記中，切回遊戲即可顯示";
+            SetStatus("標記中，切回遊戲即可顯示","Overlay active. Return to the game.","表示中です。ゲーム画面に戻ってください。",teal);
             SetForegroundWindow(t.handle);
             WindowState=FormWindowState.Minimized;
             tracker.Start();
-        } catch(Exception ex){EndSession("啟動失敗 "+ex.Message,true);}
+        } catch(Exception ex){EndSession("啟動失敗","Could not start","起動できません",true,"  "+ex.Message);}
     }
     bool CurrentBounds(out Rectangle bounds){
         bounds=Rectangle.Empty;
@@ -274,14 +287,14 @@ partial class Capture {
         if(watching==null) return;
         uint pid;
         if(GetWindowThreadProcessId(watching.handle,out pid)==0 || pid!=watching.pid){
-            EndSession("目標視窗已關閉，請重新整理",false);return;
+            EndSession("目標視窗已關閉，請重新整理","Window closed. Refresh the list.","画面が閉じられました。一覧を更新してください。",false);return;
         }
         long now=clock.ElapsedMilliseconds;
-        if(busy && now-sent>12000){EndSession("辨識逾時，請重新啟動標記",true);return;}
+        if(busy && now-sent>12000){EndSession("辨識逾時，請重新啟動標記","Reader timed out. Restart the overlay.","時間切れです。表示を再開してください。");return;}
         Rectangle bounds;
         if(!CurrentBounds(out bounds)){overlay.Hide();requested=Rectangle.Empty;return;}
         if(overlay.Visible){
-            if(overlay.Size!=bounds.Size || (busy && now-sent>850)) overlay.Hide();
+            if(overlay.Size!=bounds.Size || (busy && now-sent>MaxFrameAgeMs)) overlay.Hide();
             else if(overlay.Location!=bounds.Location) overlay.Location=bounds.Location;
         }
         if(busy || now<nextScan) return;
@@ -290,13 +303,14 @@ partial class Capture {
         nextScan=now+240;
         requested=bounds;
         try {analyzer.StandardInput.WriteLine("{0} {1} {2}",watching.handle.ToInt64(),bounds.Width,bounds.Height);}
-        catch(Exception){EndSession("無法連線至辨識程式",true);}
+        catch(Exception){EndSession("無法連線至辨識程式","Cannot reach the reader.","認識プログラムに接続できません。");}
     }
     void Receive(string line){
         busy=false;
-        if(line==null){EndSession("辨識程式已結束，請檢查檔案是否完整",true);return;}
+        if(line==null){EndSession("辨識程式已結束，請檢查檔案是否完整","Reader stopped. Check for missing files.","認識が終了しました。ファイルを確認してください。");return;}
         Rectangle current;
-        if(CurrentBounds(out current) && current==requested) overlay.Display(current,line);
+        if(clock.ElapsedMilliseconds-sent<=MaxFrameAgeMs && CurrentBounds(out current) && current==requested)
+            overlay.Display(current,line);
         else overlay.Hide();
     }
 }

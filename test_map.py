@@ -1,5 +1,5 @@
 from analyze import analyze, ROOT, cv
-from monsters import SETS, NAMES
+from monsters import SETS, NAMES, locate
 
 def test_map():
     # Column-major, top to bottom. Check actual set drops.
@@ -26,6 +26,45 @@ def test_map():
                     assert x>=pad[1] and y>=pad[0] and x+tw<=w+pad[1]
     assert SETS[list(NAMES).index("融光種風漂龍")]=="冰霜+風暴之主宰"
 
+def test_localized_maps():
+    # Matching areas in the English and Japanese captures should yield identical
+    # drops, including both adjacent gold tiles. Expected order is column-major.
+    fixtures=[
+        (("021944_012","022104_246"), "region",
+         "灼焰+引導 灼焰+猛力 灼焰 湧雷+恩賜 灼焰+引導 恩賜+守護 引導 猛力 湧雷+恩賜 猛力+恩賜 灼焰+引導", "43444343434"),
+        (("021950_134","022119_675"), "intel",
+         "灼焰+引導 灼焰+猛力 灼焰 湧雷+恩賜 灼焰 灼焰+引導 恩賜+守護 引導 猛力 武技+引導 湧雷+恩賜 猛力+恩賜 灼焰+引導 湧雷+恩賜", "43443434334343"),
+        (("021954_328",), "intel",
+         "猛力 灼焰 灼焰+引導 湧雷+恩賜 灼焰+引導 武技+引導 湧雷+恩賜 引導 水御+守護 破龍+共鳴 灼焰+引導", "33444334344"),
+        (("022003_882",), "region",
+         "灼焰+引導 湧雷+恩賜 湧雷+恩賜 猛力+武技 湧雷+恩賜 引導 冰霜+共鳴 冰霜 灼焰+引導 武技", "4434343344"),
+        (("022115_030",), "region",
+         "灼焰 武技 猛力+武技 引導 風暴之主宰 猛力+恩賜 灼焰", "3344333"),
+        (("022124_778",), "intel",
+         "水御 冰霜+風暴之主宰 灼焰 武技 引導 破龍+共鳴 引導 猛力+武技 猛力+恩賜", "333334443"),
+    ]
+    for suffixes,mode,expected,costs in fixtures:
+        for suffix in suffixes:
+            frame=cv.imread(str(ROOT/"screenshots"/("20261230_"+suffix+".png")))
+            h,w=frame.shape[:2]
+            for width in (w,900,960,1280,1440,1920):
+                a=cv.resize(frame,(width,round(h*width/w)),interpolation=cv.INTER_AREA)
+                for dx,dy in ((0,0),(35,17)):
+                    b=cv.copyMakeBorder(a,dy,dy,dx,dx,cv.BORDER_CONSTANT)
+                    origin=locate(b)
+                    assert origin and origin[-1]==mode,(suffix,width,dx,dy,origin)
+                    boxes=sorted(analyze(b),key=lambda r:(r[0],r[1]))
+                    assert [r[4] for r in boxes]==expected.split(),(suffix,width,dx,dy,boxes)
+                    assert "".join(str(r[6]) for r in boxes)==costs,(suffix,width,dx,dy,boxes)
+                    assert all(r[5]=="top" and r[0]>=dx and r[1]>=dy for r in boxes)
+            # A single navigation icon is insufficient, even with real portraits.
+            for cy in ((180,300) if mode=="intel" else (276,400)):
+                obscured=frame.copy()
+                obscured[cy-48:cy+48,:145]=0
+                assert locate(obscured) is None,(suffix,cy)
+    for suffix in ("022044_960","022144_634","022629_226","022727_034"):
+        assert locate(cv.imread(str(ROOT/"screenshots"/("20261230_"+suffix+".png")))) is None
+
 def test_friends():
     for suffix,first in [("223749_306","風暴之主宰"),("204047_467","不屈毀滅者")]:
         frame=cv.imread(str(ROOT/"screenshots"/("20261229_"+suffix+".png")))
@@ -50,5 +89,6 @@ def test_friends():
 
 if __name__=="__main__":
     test_map()
+    test_localized_maps()
     test_friends()
     print("PASS")

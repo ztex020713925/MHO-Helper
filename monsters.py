@@ -9,6 +9,11 @@ with np.load(ROOT/"map_header.npz") as f:
     CROWN=f["crown"]
 with np.load(ROOT/"panel_headers.npz") as f:
     REGION,FRIENDS=f["region"],f["friends"]
+MAP_ICONS={}
+if (ROOT/"map_icons.npz").is_file():
+    with np.load(ROOT/"map_icons.npz") as f:
+        for page in ("intel","region"):
+            MAP_ICONS[page]=list(zip(f[page+"_centers"],f[page],strict=True))
 with np.load(ROOT/"daily.npz") as f:
     NAMES,ICONS,SETS,COSTS=(f[k] for k in ("names","features","sets","costs"))
 GRAY=[cv.cvtColor(z,cv.COLOR_BGR2GRAY)[5:27,5:27] for z in ICONS]
@@ -58,6 +63,16 @@ def locate(frame):
         probe=cv.resize(cv.cvtColor(part,cv.COLOR_BGR2GRAY),(cols+16,rows+12),interpolation=cv.INTER_AREA)
         if cv.matchTemplate(probe,title,cv.TM_CCOEFF_NORMED).max()>.70:
             return dx,dy,scale,mode
+
+    # Localized map titles vary in length. Require both navigation icons,
+    # including the highlighted tab, before interpreting portraits as a map.
+    if MAP_ICONS:
+        strip=frame[dy:dy+round(450*scale),dx:dx+round(144*scale)]
+        nav=cv.resize(cv.cvtColor(strip,cv.COLOR_BGR2GRAY),(144,450),interpolation=cv.INTER_AREA)
+        for mode,anchors in MAP_ICONS.items():
+            if all(cv.matchTemplate(nav[y-50:y+50,x-50:x+50],icon,
+                                    cv.TM_CCOEFF_NORMED).max()>.80 for (x,y),icon in anchors):
+                return dx,dy,scale,mode
 
 def recognize(frame,debug=False):
     origin=locate(frame)
@@ -111,13 +126,18 @@ def recognize(frame,debug=False):
                 k=int(errors.argmin())
                 if errors[k]<best:
                     best,idx,center=errors[k],int(candidates[k]),offset
-            if best>(52 if mode=="friends" else 35): continue
+                    margin=np.partition(errors,1)[1]-best if errors.size>1 else float("inf")
+            if best>(46 if mode=="friends" else 40): continue
             pos=center
             y=y0+round(pos*strip.shape[0]/height)
             if debug: print(cx,y,NAMES[idx],round(peak,2),round(float(best),1),round(float(scores[idx,pos]),2))
             if mode=="friends":
-                if scores[idx,pos]<.58 or best>46: continue
-            elif scores[idx,pos]<.60 and best>21: continue
+                if scores[idx,pos]<.58: continue
+            else:
+                # The gold background and resampling can increase color error.
+                # Require a strong shape match and a clear color winner.
+                if best>35 and (scores[idx,pos]<.80 or margin<3): continue
+                if scores[idx,pos]<.60 and best>21: continue
             sets=str(SETS[idx]) or EXTRA.get(NAMES[idx],"")
             if sets:
                 if mode=="friends":

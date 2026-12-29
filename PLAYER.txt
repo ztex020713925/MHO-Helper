@@ -1,19 +1,64 @@
-﻿MHO Helper  |  Windows 10 / 11 x64  |  玩家版
+﻿MHO Helper  |  Beta 5  |  Windows 10 / 11 x64
+繁體中文  ·  English  ·  日本語
 
-本工具在 Windows 電腦上執行，已內建辨識資料與套裝圖示，免裝 Python。
-手機玩家請先投影到電腦。已有遊戲視窗可直接開始。
+Android  ·  scrcpy  ·  USB / Wi-Fi  ·  https://github.com/Genymobile/scrcpy
+iPhone / iPad  ·  AirServer  ·  AirPlay  ·  https://www.airserver.com/WindowsDesktop
 
-Android 可用 scrcpy（USB 或 Wi-Fi）
-https://github.com/Genymobile/scrcpy
-iPhone／iPad 可在電腦開啟 AirServer，連上相同 Wi-Fi 後使用「螢幕鏡像輸出」
-https://www.airserver.com/WindowsDesktop
+繁體中文  |  玩家版
+手機玩家請先投影到 Windows。上方列出投影工具。辨識資料與套裝圖示已內建，免裝 Python。
 
 1. 完整解壓縮 ZIP，保留 runtime 資料夾，雙擊 MHO_Helper.exe。
 2. 切到遊戲或投影視窗，按 F9 辨識目前視窗，再按一次停止。
 
-繪影外框與右側圓點
-金黃＝頂檔　綠＝高檔　橘＝中檔　紅＝低檔　藍＝固定值
+請保持視窗在前景且不被遮住。若 F9 沒反應，可在工具內選擇視窗，點「開始標記」。
+介面預設跟隨 Windows，可從右上角切換。遊戲畫面會自動辨識，不用另外設定語言。
+即時標記只在本機處理，不儲存或上傳畫面。
 
-請保持投影視窗在前景且不被遮住。若 F9 沒反應，可在工具內選擇視窗，點「開始標記」。
+超凡繪影（Lv.1、Lv.10）、魔物情報與區域生態支援繁中，英日文為測試功能。
+好友頁僅支援繁中。英文長詞條換行、數值移位或遭裁切時，可能有一行或兩行不標記。
+繪影色階　金黃＝頂檔　綠＝高檔　橘＝中檔　紅＝低檔　藍＝固定值
 
 非官方工具。素材參考 MHFG、MHO Hub 與遊戲畫面，圖像與商標歸各權利人所有。
+
+
+English  |  Player
+Mirror your game to Windows first if you play on a phone. See the tools above.
+Recognition data and set icons are included. No Python installation is needed.
+
+1. Extract the entire ZIP, keep the runtime folder in place and open MHO_Helper.exe.
+2. Switch to the game or mirror window. Press F9 to read the active window. Press F9 again to stop.
+
+Keep the window in front and unobstructed. If F9 is unavailable, select the window
+in MHO Helper and click Start overlay. The menu at the top right changes the app
+language independently of game recognition. The default follows Windows.
+The overlay processes frames locally without saving or uploading them.
+
+Superior Visages (Lv. 1 and Lv. 10), Monster Intel and Area Ecology support
+Traditional Chinese, with experimental support for English and Japanese.
+Friends requires Traditional Chinese. On English cards, long stat names can wrap
+and move or cut off percentages. One or both stats may be left unmarked.
+Gold = highest    Green = high    Orange = medium    Red = low    Blue = fixed
+
+Unofficial tool. Sources include MHFG, MHO Hub and in-game screenshots.
+Images and trademarks belong to their respective owners.
+
+
+日本語  |  プレイヤー版
+スマートフォンで遊ぶ場合は、上記のツールなどでゲーム画面を Windows に映してください。
+認識用データとセットアイコンは同梱されています。Python のインストールは不要です。
+
+1. ZIP をすべて展開し、runtime フォルダーは移動せずに MHO_Helper.exe を起動します。
+2. ゲームまたはミラーリングのウィンドウを手前に出し、F9 で認識を開始します。もう一度 F9 を押すと停止します。
+
+ゲーム画面はほかのウィンドウで隠れないようにしてください。F9 が使えない場合は、
+ツールで対象のウィンドウを選び、「表示開始」をクリックしてください。
+初期設定では Windows に合わせて表示言語が選ばれます。右上で変更してもゲーム画面の認識には影響しません。
+リアルタイムの認識処理は PC 内で行い、画面の保存や送信は行いません。
+
+レジェンド絵装（Lv.1、Lv.10）と「モンスター情報」「エリアの生態」は繁体字中国語版に対応し、
+日本語版と英語版にも試験対応しています。フレンドリストは繁体字中国語版のみ対応しています。
+英語版では改行で数値の位置がずれたり、数値が見切れたりすると、片方または両方のマークが付きません。
+金＝最高値　緑＝高め　オレンジ＝中程度　赤＝低め　青＝固定値
+
+非公式ツールです。素材の出典は MHFG、MHO Hub およびゲーム内のスクリーンショットです。
+画像と商標は各権利者に帰属します。

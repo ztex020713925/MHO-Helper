@@ -4,9 +4,7 @@
 
 《魔物獵人：旅人》非官方 Windows 工具。按 **F9**，在遊戲畫面直接看繪影的數值檔位、可能掉落的套裝和佔用值。
 
-> **手機玩家請先將遊戲投影到 Windows 10／11（64 位元）電腦。** 標記只會出現在電腦上。工具介面為繁體中文，Beta 4 僅支援辨識繁中遊戲畫面。
->
-> **英文版繪影的限制**　較長的詞條（如 `Ultimate Charge Rate`）可能換行，讓百分比移位或被卡片邊緣裁掉。這類排版目前無法可靠辨識，暫不支援。
+> **手機玩家請先將遊戲投影到 Windows 10／11（64 位元）電腦。** 標記只會出現在電腦上。公開版 Beta 4 的工具介面和遊戲畫面辨識都只支援繁體中文。
 
 **[下載 Beta 4 玩家版 ZIP（Windows x64）](https://github.com/ztex020713925/MHO-Helper/releases/download/v0.1.0-beta.4/MHO-Helper-0.1.0-beta.4-Player-win-x64.zip)** · [版本說明與 SHA-256](https://github.com/ztex020713925/MHO-Helper/releases/tag/v0.1.0-beta.4)
 
@@ -17,6 +15,12 @@
 - **iPhone／iPad** 可在電腦開啟 [AirServer](https://www.airserver.com/WindowsDesktop) 等 AirPlay 接收工具。兩台裝置連上同一個 Wi-Fi，再從控制中心選「[螢幕鏡像輸出](https://support.apple.com/zh-tw/102661)」。
 
 </details>
+
+## Beta 5 本機測試版（尚未發布）
+
+- 工具介面預設跟隨 Windows 語言，可切換繁中、英文或日文。遊戲畫面會自動辨識，不用另外選語言。
+- 繪影（超凡 Lv.1、Lv.10）和地圖（魔物情報、區域生態）新增英日文測試支援。好友頁仍僅支援繁中。
+- 英文長詞條如 `Ultimate Charge Rate` 可能換行，讓數值移位或被卡片邊緣裁掉。工具會略過這些數值，因此一張卡可能只標一行或完全不標。
 
 ## 一鍵開始
 
@@ -43,7 +47,7 @@
 
 ## 好友生態情報
 
-在好友列表的「生態情報」欄，魔物旁邊會顯示套裝圖示。
+遊戲設為繁體中文時，好友列表「生態情報」欄中的魔物旁邊會顯示套裝圖示。
 
 ![好友資料已遮蔽，生態情報欄保留魔物與套裝圖示](docs/images/friends.png)
 

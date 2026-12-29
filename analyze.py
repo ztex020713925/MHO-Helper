@@ -1,6 +1,6 @@
 """Local OCR for gold reward cards. All percentages stored in hundredths."""
-import monsters
 import ctypes
+from functools import cache
 from ctypes import wintypes
 from pathlib import Path
 import sys
@@ -31,9 +31,21 @@ def classify(level,cost,key,value):
     options=TABLES.get(level,{}).get((cost,key),())
     return options.index(value) if value in options else -1
 
-# First digit centre and label width in a normalized 288 x 404 crop
-LAYOUT = {"energy":(183,188), "element":(165,152), "crit":(156,134)}
+# Known first-digit positions in the four Traditional Chinese training images.
+TRAIN_X = {"energy":183, "element":165, "crit":156}
 ROWS = (345,371)
+DIGIT_OFFSETS = (0,15,26)
+PERCENT_OFFSET = 31
+
+def grade_for_roll(level,cost,value):
+    # No translated label is required. Fail closed if future data adds a
+    # second stat with the same percentage for this level and Cost.
+    keys = {key for c,key in TABLES.get(level,{}) if c==cost}
+    if cost==3:
+        keys.update(FIXED.get(level,{}))
+    grades = [classify(level,cost,key,value) for key in keys]
+    matches = [grade for grade in grades if grade>=0]
+    return matches[0] if len(matches)==1 else -1
 
 def cards(frame):
     mask = cv.inRange(cv.cvtColor(frame,cv.COLOR_BGR2HSV),(12,60,195),(40,255,255))
@@ -46,7 +58,7 @@ def cards(frame):
 def ink(a):
     return np.clip((200-a.astype(np.float32))*1.7,0,255).astype(np.uint8)
 
-def build():
+def build(screenshots=ROOT/"screenshots", output=DATA):
     # Label individual character samples once. Runtime has no dependency on screenshots.
     data={}
     for level,file,labels in [
@@ -54,46 +66,70 @@ def build():
         (1,"20261229_163248_181",[(3,"energy167","energy267"),(1,"crit092","energy121"),(4,"energy362","crit175"),(1,"crit147","element207")]),
         (10,"20261229_182720_853",[(1,"element414","element414")]),
         (10,"20261229_182726_148",[(4,"crit702","energy361")])]:
-        frame=cv.imread(str(ROOT/"screenshots"/(file+".png")))
+        path=screenshots/(file+".png")
+        frame=cv.imdecode(np.fromfile(path,dtype=np.uint8),cv.IMREAD_COLOR)
+        if frame is None:
+            raise ValueError(f"Cannot read Visage reference: {path}")
         for (_,a),(cost,*lines) in zip(cards(frame),labels,strict=True):
             data.setdefault("cost"+str(cost),[]).append(a[62:84,11:28])
-            # Match the whole level badge including the final digit.
-            left = 228 if level==1 else 212
+            # Keep only the digits. The preceding Lv. / LV differs by locale.
+            left = 263 if level==1 else 246
             data.setdefault("lv"+str(level),[]).append(a[15:39,left:278])
             for row,line in zip(ROWS,lines):
-                key=line[:-3]
-                x=LAYOUT[key][0]
+                x=TRAIN_X[line[:-3]]
                 b=ink(a[row-9:row+10])
-                data.setdefault(key,[]).append(b[:,288-x-11:x-6])
-                for digit,dx in zip(line[-3:],(0,15,26)):
+                start=x+PERCENT_OFFSET
+                data.setdefault("percent",[]).append(b[:,start:start+15])
+                for digit,dx in zip(line[-3:],DIGIT_OFFSETS):
                     data.setdefault(digit,[]).append(b[:,x+dx-5:x+dx+5])
-    np.savez_compressed(DATA,**data)
+    np.savez_compressed(output,**data)
+
+@cache
+def templates():
+    with np.load(DATA) as archive:
+        if "percent" not in archive:
+            raise ValueError("Beta 5 needs updated glyphs.npz. Run python analyze.py --build.")
+        return dict(archive)
 
 def match(area,samples):
     return max(cv.minMaxLoc(cv.matchTemplate(area,s,cv.TM_CCOEFF_NORMED))[1] for s in samples)
 
+def best_match(scores,minimum,margin):
+    first,second,*_=sorted(scores,reverse=True)
+    if first[0]>=minimum and first[0]-second[0]>=margin:
+        return first[1]
+
 def read(a,debug=False):
-    costs=[(match(a[56:90,6:33],T["cost"+str(k)]),k) for k in (1,3,4)]
-    confidence,cost=max(costs)
-    lv,level=max((match(a[9:45,(222 if n==1 else 206):284],T["lv"+str(n)]),n) for n in TABLES)
-    if debug: print(level,cost,round(confidence,2),round(lv,2))
-    if confidence<.68 or lv<.75: return
+    t=templates()
+    cost=best_match(((match(a[56:90,6:33],t["cost"+str(k)]),k) for k in (1,3,4)),.68,.08)
+    # Only search the right end of the badge. The 1 in 10 must not match Lv.1.
+    level=best_match(((match(a[8:46,left:286],t["lv"+str(k)]),k)
+                      for k,left in [(1,258),(10,238)]),.75,.08)
+    if cost is None or level is None: return
     for row in ROWS:
-        b=ink(a[row-13:row+14])
-        score,key=max((match(b[:,288-x-16:x-1],T[k]),k) for k,(x,_) in LAYOUT.items())
-        if score<.62: continue
-        x,width=LAYOUT[key]
-        results=[]
-        for dx in (0,15,26):
-            patch=b[:,x+dx-7:x+dx+7]
-            results.append(sorted([(match(patch,T[str(i)]),i) for i in range(10)],reverse=True))
-        value=sum(r[0][1]*m for r,m in zip(results,(100,10,1)))
-        if debug: print(key,value,round(score,2),[(round(r[0][0],2),round(r[0][0]-r[1][0],2),r[1][1]) for r in results])
-        grade=classify(level,cost,key,value)
-        if any(r[0][0]<.68 or r[0][0]-r[1][0]<.025 for r in results): grade=-1
-        yield row,width,grade
+        band=ink(a[row-16:row+17])
+        # Search in the right half of the row. A percentage centred on a
+        # separate line (English text overflow) is intentionally out of range.
+        score,(px,py)=max(cv.minMaxLoc(cv.matchTemplate(
+            band[:,178:268],sample,cv.TM_CCOEFF_NORMED))[1::2] for sample in t["percent"])
+        if score<.71: continue
+        x=178+px-PERCENT_OFFSET
+        value=0
+        for dx in DIGIT_OFFSETS:
+            patch=band[:,x+dx-8:x+dx+8]
+            digit=best_match(((match(patch,t[str(i)]),i) for i in range(10)),.68,.025)
+            if digit is None: break
+            value=value*10+digit
+        else:
+            grade=grade_for_roll(level,cost,value)
+            if debug: print(level,cost,value,grade,round(score,2))
+            if grade>=0:
+                # Rows are centred. Mirror the end of the % sign about x=144
+                # to fit both short and long labels without clipping the text.
+                yield row+py-7,2*(x+51-144),grade
 
 def analyze(frame,debug=False):
+    import monsters
     panel=monsters.recognize(frame)
     if panel is not None: return panel
     boxes=[]
@@ -102,9 +138,6 @@ def analyze(frame,debug=False):
             boxes.append((round(x+w*(288-width)/576),round(y+h*(row-11.5)/404),
                           round(w*width/288),round(h*23/404),grade))
     return boxes
-
-if __name__=="__main__" and "--build" in sys.argv: build()
-with np.load(DATA) as archive: T=dict(archive)
 
 def serve():
     from PIL import ImageGrab
@@ -124,7 +157,10 @@ def serve():
             print(exc,file=sys.stderr)
         print(";".join(",".join(map(str,b)) for b in result),flush=True)
 
-if __name__=="__main__" and "--build" not in sys.argv:
+if __name__=="__main__":
+    if sys.argv[1:]==["--build"]:
+        build()
+        sys.exit()
     sys.stdout.reconfigure(encoding="utf-8")
     if sys.argv[1:2] == ["--check-image"]:
         import json
