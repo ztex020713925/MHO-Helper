@@ -1,6 +1,11 @@
 # Captures and device exports stay on this computer.
-/screenshots/
-/usb_images/
+screenshots/
+usb_images/
+private-builds/
+.portable-env/
+runtime/
+*.zip
+*.sha256
 /*-preview.png
 /preview.html
 
@@ -23,5 +28,5 @@ venv/
 Thumbs.db
 
 # Review asset permissions and packaging before publishing these files.
-/sets/
-/*.npz
+sets/
+*.npz

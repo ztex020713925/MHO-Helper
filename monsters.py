@@ -12,7 +12,8 @@ with np.load(ROOT/"panel_headers.npz") as f:
 MAP_ICONS={}
 if (ROOT/"map_icons.npz").is_file():
     with np.load(ROOT/"map_icons.npz") as f:
-        for page in ("intel","region"):
+        for page in ("intel","region","priority"):
+            if page not in f: continue
             MAP_ICONS[page]=list(zip(f[page+"_centers"],f[page],strict=True))
 with np.load(ROOT/"daily.npz") as f:
     NAMES,ICONS,SETS,COSTS=(f[k] for k in ("names","features","sets","costs"))
@@ -35,7 +36,7 @@ EXTRA={"GreatJagras_LightingStone":"引導","Pukei":"恩賜+守護","PukeiPukei_
        "Odogaron_LightingStone":"猛力+武技","Diablos":"守護","Paolumu":"猛力+共鳴",
        "PinkRathian":"武技","BlackDiablos_LightingStone":"共鳴"}
 
-def locate(frame):
+def viewport(frame):
     h,w=frame.shape[:2]
     # Pillarboxing and letterboxing when resizing the mirrored phone.
     # Mirroring can leave black bars on both axes.
@@ -47,6 +48,12 @@ def locate(frame):
     scale=min(w/2454,h/1110)
     if scale<.29: return
     dx,dy=ox+round((w-2454*scale)/2),oy+round((h-1110*scale)/2)
+    return dx,dy,scale
+
+def locate(frame):
+    bounds=viewport(frame)
+    if bounds is None: return
+    dx,dy,scale=bounds
     patch=frame[dy:dy+round(115*scale),dx:dx+round(480*scale)]
     patch=cv.resize(cv.cvtColor(patch,cv.COLOR_BGR2GRAY),(240,58),interpolation=cv.INTER_AREA)
     _,score,_,(x,y)=cv.minMaxLoc(cv.matchTemplate(patch,HEADER,cv.TM_CCOEFF_NORMED))
@@ -72,7 +79,8 @@ def locate(frame):
         for mode,anchors in MAP_ICONS.items():
             if all(cv.matchTemplate(nav[y-50:y+50,x-50:x+50],icon,
                                     cv.TM_CCOEFF_NORMED).max()>.80 for (x,y),icon in anchors):
-                return dx,dy,scale,mode
+                # Both tabs in Monster Intel use the same portrait columns.
+                return dx,dy,scale,"intel" if mode=="priority" else mode
 
 def recognize(frame,debug=False):
     origin=locate(frame)

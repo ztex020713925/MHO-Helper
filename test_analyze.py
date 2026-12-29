@@ -74,9 +74,23 @@ def test_localized_cards():
                 covered[y:y+h,x:x+w]=128
                 assert all(len(b)==5 and b[-1]<0 for b in analyze(covered)),(x,y)
 
+def test_overview():
+    # Real scrcpy captures. Warm scenery merges with the card's gold border.
+    for suffix,grades in [("024352_634",[2,0]),("024414_650",[]),("024424_730",[0,0])]:
+        frame=cv.imread(str(ROOT/"screenshots"/("20261230_"+suffix+".png")))
+        for w in (900,960,1280,1440,1596,1920):
+            resized=cv.resize(frame,(w,round(722*w/1596)),interpolation=cv.INTER_AREA)
+            for dx,dy in ((0,0),(40,23)):
+                image=cv.copyMakeBorder(resized,dy,dy,dx,dx,cv.BORDER_CONSTANT)
+                boxes=analyze(image)
+                assert [b[-1] for b in boxes]==grades,(suffix,w,dx,dy,boxes)
+                for (x,y,bw,bh,_),cy in zip(boxes,(500,524)):
+                    assert x<=dx+439*w/1596<=x+bw and y<=dy+cy*w/1596<=y+bh
+
 if __name__=="__main__":
     test_roll_rules()
     test_samples()
     test_localized_cards()
+    test_overview()
     print("PASS")
 

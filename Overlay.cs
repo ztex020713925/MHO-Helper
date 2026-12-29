@@ -188,6 +188,12 @@ partial class Capture {
     Process analyzer;
     Target watching;
     bool busy,hasF9;
+    int markCount=-1;
+    void SetMarkCount(int value){
+        if(markCount==value) return;
+        markCount=value;
+        UpdateTitle();
+    }
     const int MaxFrameAgeMs=850;
     Rectangle requested;
     long sent,nextScan;
@@ -211,6 +217,8 @@ partial class Capture {
         tracker.Stop();
         overlay.Hide();
         watching=null;
+        markCount=-1;
+        UpdateTitle();
         busy=false;
         if(analyzer!=null){
             var old=analyzer;
@@ -264,10 +272,14 @@ partial class Capture {
             };
             worker.BeginOutputReadLine();
             watching=t;
+            UpdateTitle();
             nextScan=0;
             list.Enabled=refresh.Enabled=false;
             UpdateButton();
-            SetStatus("標記中，切回遊戲即可顯示","Overlay active. Return to the game.","表示中です。ゲーム画面に戻ってください。",teal);
+            if(hasF9)
+                SetStatus("切回遊戲即可顯示，再按 F9 停止","Return to the game. Press F9 to stop.","ゲーム画面に戻り、F9 で停止します。",teal);
+            else
+                SetStatus("切回遊戲即可顯示。要停止時請還原工具。","Return to the game. Reopen this window to stop.","ゲーム画面に戻ります。停止するにはツールを再表示してください。",teal);
             SetForegroundWindow(t.handle);
             WindowState=FormWindowState.Minimized;
             tracker.Start();
@@ -292,7 +304,7 @@ partial class Capture {
         long now=clock.ElapsedMilliseconds;
         if(busy && now-sent>12000){EndSession("辨識逾時，請重新啟動標記","Reader timed out. Restart the overlay.","時間切れです。表示を再開してください。");return;}
         Rectangle bounds;
-        if(!CurrentBounds(out bounds)){overlay.Hide();requested=Rectangle.Empty;return;}
+        if(!CurrentBounds(out bounds)){overlay.Hide();SetMarkCount(-1);requested=Rectangle.Empty;return;}
         if(overlay.Visible){
             if(overlay.Size!=bounds.Size || (busy && now-sent>MaxFrameAgeMs)) overlay.Hide();
             else if(overlay.Location!=bounds.Location) overlay.Location=bounds.Location;
@@ -309,9 +321,13 @@ partial class Capture {
         busy=false;
         if(line==null){EndSession("辨識程式已結束，請檢查檔案是否完整","Reader stopped. Check for missing files.","認識が終了しました。ファイルを確認してください。");return;}
         Rectangle current;
-        if(clock.ElapsedMilliseconds-sent<=MaxFrameAgeMs && CurrentBounds(out current) && current==requested)
+        if(clock.ElapsedMilliseconds-sent<=MaxFrameAgeMs && CurrentBounds(out current) && current==requested){
             overlay.Display(current,line);
-        else overlay.Hide();
+            SetMarkCount(String.IsNullOrWhiteSpace(line)?0:line.Split(';').Length);
+        } else {
+            overlay.Hide();
+            SetMarkCount(-1);
+        }
     }
 }
 

@@ -57,8 +57,20 @@ partial class Capture : Form {
         status.ForeColor=color;
         status.Text=message[language.SelectedIndex];
     }
+    void UpdateTitle(){
+        string title="MHO Helper  ·  Beta 5";
+#if DEVELOPER
+        title+=L("  ·  開發版","  ·  Developer","  ·  開発版");
+#endif
+        if(watching!=null){
+            if(markCount<0) title+=L("  ·  等待投影視窗","  ·  Waiting for window","  ·  画面待機中");
+            else if(markCount==0) title+=L("  ·  辨識中","  ·  Scanning","  ·  認識中");
+            else title+=L("  ·  標記 ","  ·  Marks ","  ·  マーク ")+markCount;
+        }
+        if(Text!=title) Text=title;
+    }
     void ApplyLanguage(){
-        Text="MHO Helper  ·  Beta 5";
+        UpdateTitle();
         language.AccessibleName=L("介面語言","Display language","表示言語");
         targetLabel.Text=list.AccessibleName=L("遊戲或投影視窗","Game or mirror window","ゲームまたはミラーリング画面");
         refresh.Text=L("重新整理","Refresh","更新");
@@ -66,7 +78,6 @@ partial class Capture : Form {
         legend.AccessibleName=L("繪影詞條分級","Visage stat rolls","絵装のステータス評価");
         legend.Invalidate();
 #if DEVELOPER
-        Text+=L("  ·  開發版","  ·  Developer","  ·  開発版");
         snap.Text=L("截取","Capture","撮影")+(hasF8?"    F8":"");
         openFolder.Text=L("開啟截圖資料夾","Open screenshots","画像フォルダーを開く");
 #endif
@@ -95,7 +106,6 @@ partial class Capture : Form {
         AutoScaleMode=AutoScaleMode.Dpi;
         AutoScaleDimensions=new SizeF(96,96);
 #if DEVELOPER
-        Text+="  ·  開發版";
         ClientSize=new Size(464,278);
 #else
         ClientSize=new Size(464,242);

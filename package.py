@@ -1,4 +1,4 @@
-"""Create a private portable bundle from an explicit allowlist of local assets."""
+"""Create a portable bundle from an explicit allowlist of local assets."""
 from pathlib import Path
 import shutil, subprocess, sys, tempfile, os, hashlib, zipfile
 from PIL import Image
@@ -36,7 +36,12 @@ with tempfile.TemporaryDirectory(dir=dest) as tmp:
         glyphs = build/"glyphs.npz"
         build_cards(assets/"screenshots", glyphs)
     nav = assets/"map_icons.npz"
-    if not nav.is_file():
+    ready = False
+    if nav.is_file():
+        with np.load(nav) as archive:
+            ready = {"intel","region","priority","intel_centers","region_centers","priority_centers"} <= set(archive.files)
+            ready = ready and archive["priority"].shape == (2, 72, 48)
+    if not ready:
         nav = build/"map_icons.npz"
         build_map_icons(assets/"screenshots", nav)
     data.extend([glyphs,nav])

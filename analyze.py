@@ -47,13 +47,29 @@ def grade_for_roll(level,cost,value):
     matches = [grade for grade in grades if grade>=0]
     return matches[0] if len(matches)==1 else -1
 
-def cards(frame):
+def cards(frame,overview=False):
     mask = cv.inRange(cv.cvtColor(frame,cv.COLOR_BGR2HSV),(12,60,195),(40,255,255))
     contours = cv.findContours(mask,cv.RETR_EXTERNAL,cv.CHAIN_APPROX_SIMPLE)[0]
-    for x,y,w,h in sorted(cv.boundingRect(c) for c in contours):
-        if w >= 120 and 1.34 < h/w < 1.47:
-            gray = cv.cvtColor(frame[y:y+h,x:x+w],cv.COLOR_BGR2GRAY)
-            yield (x,y,w,h), cv.resize(gray,(288,404),interpolation=cv.INTER_CUBIC)
+    bounds = [(x,y,w,h) for x,y,w,h in map(cv.boundingRect,contours)
+              if w >= 120 and 1.34 < h/w < 1.47]
+    # On the character overview, gold lighting can merge the main card
+    # with the background. Check its slot, but still require the usual
+    # gold fill, badges, percentage signs and unambiguous rolls.
+    if overview:
+        from monsters import viewport
+        view=viewport(frame)
+        if view:
+            dx,dy,s=view
+            x,y=dx+round(467*s),dy+round(263*s)
+            w,h=round(417*s),round(584*s)
+            gold=mask[y:y+h,x:x+w]
+            # Never replace a detected reward card overlapping this slot.
+            occupied=any(abs(b[0]-x)<w*.5 and abs(b[1]-y)<h*.5 for b in bounds)
+            if not occupied and cv.countNonZero(gold)>.40*gold.size:
+                bounds.append((x,y,w,h))
+    for x,y,w,h in sorted(bounds):
+        gray = cv.cvtColor(frame[y:y+h,x:x+w],cv.COLOR_BGR2GRAY)
+        yield (x,y,w,h), cv.resize(gray,(288,404),interpolation=cv.INTER_CUBIC)
 
 def ink(a):
     return np.clip((200-a.astype(np.float32))*1.7,0,255).astype(np.uint8)
@@ -133,7 +149,7 @@ def analyze(frame,debug=False):
     panel=monsters.recognize(frame)
     if panel is not None: return panel
     boxes=[]
-    for (x,y,w,h),a in cards(frame):
+    for (x,y,w,h),a in cards(frame,overview=True):
         for row,width,grade in read(a,debug):
             boxes.append((round(x+w*(288-width)/576),round(y+h*(row-11.5)/404),
                           round(w*width/288),round(h*23/404),grade))

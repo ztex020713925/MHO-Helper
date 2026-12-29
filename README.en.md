@@ -2,11 +2,19 @@
 
 [繁體中文](README.md) · **English** · [日本語](README.ja.md)
 
-An unofficial Windows overlay for **Monster Hunter Outlanders**. Press **F9** to see how your Visage stats rolled, which sets a monster can drop, and how much each Visage costs to equip.
+An unofficial Windows overlay for **Monster Hunter Outlanders**. See how your Visage stats rolled, which sets a monster can drop, and how much each Visage costs to equip.
 
-> **Playing on a phone? Mirror the game to a Windows 10 or 11 PC (64-bit) first.** The overlay appears only on your PC. The public Beta 4 build has a Traditional Chinese interface and only reads the game in Traditional Chinese.
+> **Before downloading, mirror the game from your phone to a window on your PC.** You'll need Windows 10 22H2 or Windows 11 (x64) and your own mirroring software. The overlay appears only on the PC.
 
-**[Download the Beta 4 Player ZIP for Windows x64](https://github.com/ztex020713925/MHO-Helper/releases/download/v0.1.0-beta.4/MHO-Helper-0.1.0-beta.4-Player-win-x64.zip)** · [Release notes and SHA-256](https://github.com/ztex020713925/MHO-Helper/releases/tag/v0.1.0-beta.4)
+## [Download the Beta 5 Player ZIP for Windows x64](https://github.com/ztex020713925/MHO-Helper/releases/download/v0.1.0-beta.5/MHO-Helper-0.1.0-beta.5-Player-win-x64.zip)
+
+The ZIP includes all recognition data and set icons. You don't need Python or the source code. [Release notes and SHA-256](https://github.com/ztex020713925/MHO-Helper/releases/tag/v0.1.0-beta.5)
+
+1. Right-click the downloaded ZIP and choose **Extract All**.
+2. Open the extracted folder and double-click **`MHO_Helper.exe`**. Keep the `runtime` folder next to it.
+3. Switch to the mirror window. Press **F9** to read the active window. Press **F9** again to stop.
+
+To try it out, open **Monster Intel** on the map and look for set icons above the monsters. Keep the mirror window in front and the game unobstructed.
 
 <details>
 <summary>Need a screen mirroring tool?</summary>
@@ -16,24 +24,22 @@ An unofficial Windows overlay for **Monster Hunter Outlanders**. Press **F9** to
 
 </details>
 
-## Beta 5 local preview (unreleased)
+<details>
+<summary>No marks after pressing F9?</summary>
 
-- The interface defaults to your Windows language. Choose Traditional Chinese, English or Japanese in the app. Game recognition works independently of this setting.
-- Experimental English and Japanese support covers **Superior Visages** at **Lv. 1** and **Lv. 10**, **Monster Intel** and **Area Ecology**. **Friends** still requires the game to be in Traditional Chinese.
-- On English cards, long stat names such as `Ultimate Charge Rate` can wrap, moving percentages or cutting them off. The overlay skips affected values, so one or both stats may be unmarked.
+- Open only one copy of MHO Helper. If F9 is unavailable, select the mirror window and click **Start overlay**. To stop, restore MHO Helper from the taskbar and click **Stop overlay**.
+- Only the screens below show marks. If some marks are missing in the four-card view, widen the game image to at least 900 pixels.
+- If you see a missing file error, extract the entire ZIP again and start the app from the extracted folder.
 
-## Start with F9
+</details>
 
-The Player ZIP includes recognition data and set icons. You don't need to install Python. Use your own screen mirroring software.
-
-1. Extract the entire ZIP, keep the `runtime` folder in place, and open `MHO_Helper.exe`.
-2. Switch to the game or mirror window. Press **F9** to start reading that window. Press **F9** again to stop.
-
-Keep the window in front and unobstructed. The Player build processes frames locally without saving or uploading them. If F9 is unavailable, select the window in MHO Helper and click **開始標記** (**Start overlay** in the Beta 5 English interface).
+Choose Traditional Chinese, English or Japanese in the top-right menu. Game recognition is automatic. English and Japanese support is experimental for Visages and the map. Friends requires the game to be in Traditional Chinese. The Player build processes frames locally without saving or uploading them.
 
 ## Read your Visage stats
 
 On **Superior** (gold) Visages at **Lv. 1** or **Lv. 10**, the outline and dot next to each of the two stats show its roll. The tool leaves uncertain readings unmarked.
+
+**English cards** — Long stat names such as `Ultimate Charge Rate` can wrap, moving percentages or cutting them off. The overlay skips affected values, so one or both stats may be unmarked.
 
 **MHO Helper color key**　🟡 Highest　🟢 High　🟠 Medium　🔴 Low　🔵 Fixed value
 
@@ -53,4 +59,4 @@ With the game in Traditional Chinese, open **Friends**. The **Ecological Intel**
 
 Icons and data come from [MHFG](https://www.mhfg.quest/visages/), [MHO Hub](https://mhohub.com/visages/), and in-game screenshots. Images and trademarks belong to their respective owners.
 
-[Game terminology and sources](docs/TERMINOLOGY.md) · [Developer guide (Traditional Chinese)](docs/DEVELOPMENT.md)
+[Game terminology and sources](docs/TERMINOLOGY.md) · [Developer guide](docs/DEVELOPMENT.en.md)
