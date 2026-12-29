@@ -4,7 +4,9 @@
 
 An unofficial Windows overlay for **Monster Hunter Outlanders**. Press **F9** to see how your Visage stats rolled, which sets a monster can drop, and how much each Visage costs to equip.
 
-> **Playing on a phone? Mirror the game to a Windows 10 or 11 PC (64-bit) first.** The overlay appears only on your PC. The app uses Traditional Chinese. Recognition has only been tested with the game set to Traditional Chinese.
+> **Playing on a phone? Mirror the game to a Windows 10 or 11 PC (64-bit) first.** The overlay appears only on your PC. The app uses Traditional Chinese. Beta 4 only supports recognition when the game is set to Traditional Chinese.
+>
+> **English Visage cards** — Long stat names such as `Ultimate Charge Rate` can wrap onto another line, moving the percentage or cutting it off at the bottom of the card. MHO Helper can't reliably read these layouts yet.
 
 **[Download the Beta 4 Player ZIP for Windows x64](https://github.com/ztex020713925/MHO-Helper/releases/download/v0.1.0-beta.4/MHO-Helper-0.1.0-beta.4-Player-win-x64.zip)** · [Release notes and SHA-256](https://github.com/ztex020713925/MHO-Helper/releases/tag/v0.1.0-beta.4)
 

@@ -10,13 +10,13 @@
 | 佔用值 | Cost | コスト |
 | 套裝效果 | Set Effects | セット効果 |
 | 飛雷龍 | Tobi-Kadachi | トビカガチ |
-| 魔物情報 | Monster Intel | — |
+| 魔物情報 | Monster Intel | モンスター情報 |
 | 區域生態 | Area Ecology | エリアの生態 |
 | 生態情報 | Ecological Intel | 生態情報 |
 
-- **繁體中文**　優先採用遊戲畫面中的文字。日文版「魔物情報」頁名尚未核實，日文說明以地圖上的魔物列表描述。五色檔位和標記上的 `Cost` 是工具的顯示方式。
-- **English**　The Japanese title of the Monster Intel screen is unconfirmed. The Japanese guide describes the map view without naming that screen. The five colors and the overlay's `Cost` label are part of MHO Helper.
-- **日本語**　「魔物情報」にあたる日本語版の画面名は未確認です。日本語の説明では、マップ上の場所を示しています。5 色の区分と画面に重ねる `Cost` 表記は本ツール独自のものです。
+- **繁體中文**　已從日文版遊戲畫面確認「モンスター情報」的頁名。五色檔位和標記上的 `Cost` 是工具的顯示方式。
+- **English**　The Japanese screen title モンスター情報 was verified in-game. The five colors and the overlay's `Cost` label are part of MHO Helper.
+- **日本語**　「モンスター情報」という画面名は日本語版のゲーム画面で確認しました。5 色の区分と画面に重ねる `Cost` 表記は本ツール独自のものです。
 
 ## 查證來源 · Sources · 出典
 
